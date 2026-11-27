@@ -75,13 +75,6 @@ function imageUrl(product) {
 function setNotice(text, visible = true) {
   elements.notice.replaceChildren();
   elements.notice.textContent = text;
-  if (visible && (!config.supabaseUrl || !config.supabaseAnonKey)) {
-    elements.notice.append(" ");
-    const link = document.createElement("a");
-    link.href = "admin.html";
-    link.textContent = "Finish store setup →";
-    elements.notice.append(link);
-  }
   elements.notice.hidden = !visible;
 }
 
@@ -201,7 +194,7 @@ function closeDialog() {
   if (elements.dialog.open) elements.dialog.close();
 }
 
-function authForm(mode = "signin", message = "") {
+function authForm(mode = "signin", message = "", isError = false) {
   state.authMode = mode;
   const signup = mode === "signup";
   return `<h2 class="dialog-title">${signup ? "Create your account" : "Welcome back"}</h2>
@@ -212,7 +205,7 @@ function authForm(mode = "signin", message = "") {
       <label class="form-field">Password<input name="password" type="password" autocomplete="${signup ? "new-password" : "current-password"}" minlength="8" required></label>
       <button class="button button-dark form-submit" type="submit">${signup ? "Create account" : "Sign in"} <span aria-hidden="true">→</span></button>
     </form>
-    ${message ? `<p class="message ${mode === "error" ? "error" : ""}" role="status">${escapeHtml(message)}</p>` : ""}
+    ${message ? `<p class="message ${isError ? "error" : ""}" role="${isError ? "alert" : "status"}">${escapeHtml(message)}</p>` : ""}
     ${signup ? "" : `<p class="form-switch"><button type="button" data-auth-reset>Forgot your password?</button></p>`}
     <p class="form-switch">${signup ? "Already have an account?" : "New around here?"} <button type="button" data-auth-mode="${signup ? "signin" : "signup"}">${signup ? "Sign in" : "Create an account"}</button></p>`;
 }
@@ -286,11 +279,30 @@ async function submitAuth(event) {
   const submit = $("button[type=submit]", form);
   submit.disabled = true;
   submit.textContent = signup ? "Creating account…" : "Signing in…";
-  const result = signup
-    ? await state.supabase.auth.signUp({ email: data.get("email"), password: data.get("password"), options: { data: { full_name: data.get("fullName").trim() } } })
-    : await state.supabase.auth.signInWithPassword({ email: data.get("email"), password: data.get("password") });
+  let result;
+  try {
+    result = signup
+      ? await state.supabase.auth.signUp({
+        email: data.get("email"),
+        password: data.get("password"),
+        options: {
+          data: { full_name: data.get("fullName").trim() },
+          emailRedirectTo: window.location.origin
+        }
+      })
+      : await state.supabase.auth.signInWithPassword({ email: data.get("email"), password: data.get("password") });
+  } catch (error) {
+    console.error("Authentication request failed:", error);
+    elements.dialogContent.innerHTML = authForm(
+      signup ? "signup" : "signin",
+      "We couldn't connect to the account service. Please try again.",
+      true
+    );
+    return;
+  }
   if (result.error) {
-    elements.dialogContent.innerHTML = authForm(signup ? "signup" : "signin", result.error.message);
+    console.error("Authentication failed:", result.error);
+    elements.dialogContent.innerHTML = authForm(signup ? "signup" : "signin", result.error.message, true);
     return;
   }
   if (signup && !result.data.session) {
