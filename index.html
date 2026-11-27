@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#552044">
+    <meta name="theme-color" content="#0b1830">
     <meta name="description" content="Thoughtfully chosen bedding for restful nights. Shop Quality Beddings Collection in Kenya.">
     <title>Quality Beddings Collection | Sleep Like Royalty</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,76 +14,95 @@
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <div class="announcement">Thoughtful comfort for every home <span>·</span> Proudly Kenyan</div>
+    <div class="announcement"><span>QUALITY YOU CAN FEEL</span><i></i><span>Thoughtful comfort, delivered across Kenya</span></div>
     <header class="site-header">
-      <a class="brand" href="#" aria-label="Quality Beddings Collection home">
-        <img src="assets/logo/IMG-20261122-WA0038.jpg" alt="Quality Beddings Collection — Sleep Like Royalty">
-      </a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="#shop">Shop all</a>
-        <a href="#collections">Collections</a>
-        <a href="#our-story">Our story</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <div class="header-actions">
-        <button class="icon-button" id="account-open" type="button" aria-label="Sign in or view account">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.5-3.5 3.2-5.5 7-5.5s6.5 2 7 5.5"></path></svg>
-          <span class="action-label">Account</span>
-        </button>
-        <button class="icon-button cart-button" id="cart-open" type="button" aria-label="Open shopping bag">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
-          <span class="action-label">Bag</span><span class="cart-count" id="cart-count">0</span>
-        </button>
+      <div class="header-main">
+        <div class="brand">
+          <a class="brand-mark" href="admin.html" aria-label="Private store admin access" title="Store admin access"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 25V14m0 7h26v8M5 18h26a3 3 0 0 1 3 3v3H5m7-7v-4a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v4"></path></svg></a>
+          <a class="brand-copy" href="#" aria-label="Quality Beddings Collection home"><strong>Quality Beddings<br><em>Collection</em></strong><small>SLEEP LIKE ROYALTY</small></a>
+        </div>
+        <div class="store-search">
+          <label class="visually-hidden" for="product-search">Search bedding products</label>
+          <input id="product-search" type="search" placeholder="Search bedding, sheets, duvets...">
+          <button type="button" id="search-submit" aria-label="View search results"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
+        </div>
+        <div class="header-actions">
+          <button class="icon-button" id="account-open" type="button" aria-label="Sign in or view account">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.5-3.5 3.2-5.5 7-5.5s6.5 2 7 5.5"></path></svg>
+            <span class="action-copy"><strong>My account</strong><small>Login / Register</small></span>
+          </button>
+          <button class="icon-button cart-button" id="cart-open" type="button" aria-label="Open shopping bag">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+            <span class="action-copy"><strong>Shopping bag</strong><small><span class="cart-count" id="cart-count">0</span> items</small></span>
+          </button>
+        </div>
       </div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-home" href="#">Home</a>
+        <a href="#shop">Shop all</a>
+        <a href="#collections">Categories</a>
+        <a href="#our-story">Our story</a>
+        <a href="#contact">Contact us</a>
+        <button id="track-order-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11v12H3zM14 9h4l3 3v5h-7z"></path><circle cx="7.5" cy="19" r="2"></circle><circle cx="18" cy="19" r="2"></circle><path d="M6 9h5m-5 3h4"></path></svg>Track my order</button>
+      </nav>
     </header>
 
     <main>
-      <section class="hero">
+      <section class="hero" id="home">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-line"></span> REST EASY. LIVE BEAUTIFULLY.</p>
-          <h1>Make room<br>for <em>better</em> sleep.</h1>
-          <p class="hero-text">Everyday softness, considered details, and a little touch of royalty — made for the place you call home.</p>
+          <p class="eyebrow"><span class="eyebrow-line"></span> YOUR BEDROOM, BEAUTIFULLY REIMAGINED</p>
+          <h1>Quality Beddings<br><span>Collection</span></h1>
+          <p class="hero-text">Bring home the comfort you deserve. Discover beautiful bedding, thoughtful details, and restful nights for everyone.</p>
           <div class="hero-actions">
-            <a class="button button-dark" href="#shop">Explore the collection <span aria-hidden="true">→</span></a>
-            <a class="text-link" href="#our-story">Discover our story</a>
+            <a class="button button-gold" href="#shop">Shop the collection <span aria-hidden="true">→</span></a>
+            <a class="hero-secondary" href="#collections">Browse categories</a>
           </div>
-          <div class="hero-note"><span class="note-star">✳</span> Comfort for the whole family</div>
+          <div class="hero-highlights"><span>✓ Ultra-soft comfort</span><span>✓ Styles for every home</span><span>✓ Prices in KSh</span></div>
         </div>
-        <div class="hero-art" aria-label="Soft neutral bedding in a calm bedroom">
+        <div class="hero-art" aria-hidden="true">
           <div class="hero-photo"></div>
-          <div class="hero-seal"><span>REST WELL</span><b>✳</b><span>LIVE WELL</span></div>
-          <div class="hero-caption"><span>Made for slow mornings</span><i></i></div>
+          <div class="hero-seal"><span>MADE FOR</span><b>REST</b><span>MADE FOR YOU</span></div>
+          <div class="hero-caption"><span>Make every night a little more lovely</span><i></i></div>
         </div>
       </section>
 
       <section class="benefits" aria-label="Shopping benefits">
-        <div><span class="benefit-icon">✳</span><p><strong>Comfort, considered</strong><small>Chosen for everyday living</small></p></div>
-        <div><span class="benefit-icon">◇</span><p><strong>Lovely at every price</strong><small>Quality for every home</small></p></div>
-        <div><span class="benefit-icon">♡</span><p><strong>Here to help</strong><small>Personal service, always</small></p></div>
+        <div class="benefit-card"><span class="benefit-icon">✦</span><p><strong>Comfort worth coming home to</strong><small>Softness for slow mornings</small></p><span class="benefit-number">01</span></div>
+        <div class="benefit-card"><span class="benefit-icon">◇</span><p><strong>Find your fit</strong><small>Sizes and styles for every bed</small></p><span class="benefit-number">02</span></div>
+        <div class="benefit-card"><span class="benefit-icon">♡</span><p><strong>Here when you need us</strong><small>Real people, ready to help</small></p><span class="benefit-number">03</span></div>
       </section>
 
       <section class="collection-section" id="collections">
         <div class="section-heading">
-          <div><p class="eyebrow">FIND YOUR KIND OF COMFORT</p><h2>Shop the collection</h2></div>
+          <div><p class="eyebrow">FIND YOUR KIND OF COMFORT</p><h2>Shop by category</h2></div>
           <a class="text-link" href="#shop">View everything <span aria-hidden="true">→</span></a>
         </div>
         <div class="category-grid">
           <button class="category-card category-sheets" data-category="bedsheets" type="button">
-            <span class="category-wash"></span><span class="category-label"><small>THE EVERYDAY ESSENTIAL</small><strong>Bedsheets</strong><i>Explore collection →</i></span>
+            <span class="category-thumb" aria-hidden="true"></span><span class="category-label"><strong>Bedsheets</strong><small>Everyday essentials</small><i>Shop collection <b aria-hidden="true">→</b></i></span>
           </button>
           <button class="category-card category-duvets" data-category="duvets" type="button">
-            <span class="category-wash"></span><span class="category-label"><small>SOFT, ALL-SEASON LAYERS</small><strong>Duvets &amp; comforters</strong><i>Explore collection →</i></span>
+            <span class="category-thumb" aria-hidden="true"></span><span class="category-label"><strong>Duvets</strong><small>Soft, all-season layers</small><i>Shop collection <b aria-hidden="true">→</b></i></span>
           </button>
           <button class="category-card category-home" data-category="pillows" type="button">
-            <span class="category-wash"></span><span class="category-label"><small>THE FINISHING TOUCH</small><strong>Make yourself at home</strong><i>Explore collection →</i></span>
+            <span class="category-thumb" aria-hidden="true"></span><span class="category-label"><strong>Pillows</strong><small>The finishing touch</small><i>Shop collection <b aria-hidden="true">→</b></i></span>
+          </button>
+          <button class="category-card category-comforters" data-category="comforters" type="button">
+            <span class="category-thumb" aria-hidden="true"></span><span class="category-label"><strong>Comforters</strong><small>Plush layers of warmth</small><i>Shop collection <b aria-hidden="true">→</b></i></span>
+          </button>
+          <button class="category-card category-blankets" data-category="blankets" type="button">
+            <span class="category-thumb" aria-hidden="true"></span><span class="category-label"><strong>Blankets</strong><small>Cosy up any moment</small><i>Shop collection <b aria-hidden="true">→</b></i></span>
+          </button>
+          <button class="category-card category-protectors" data-category="mattress-protectors" type="button">
+            <span class="category-thumb" aria-hidden="true"></span><span class="category-label"><strong>Mattress protectors</strong><small>A little extra care</small><i>Shop collection <b aria-hidden="true">→</b></i></span>
           </button>
         </div>
       </section>
 
       <section class="shop-section" id="shop">
         <div class="section-heading shop-heading">
-          <div><p class="eyebrow">A LITTLE MORE LOVELY</p><h2>Find your new favourite</h2></div>
-          <p class="shop-intro">Beautiful bedding for the everyday and the extra-special.</p>
+          <div><p class="eyebrow">QUALITY PICKS FOR BETTER SLEEP</p><h2>Find your new favourite</h2></div>
+          <p class="shop-intro">Explore the collection and choose the comfort that feels like you.</p>
         </div>
         <div class="shop-tools">
           <div class="filter-chips" id="category-filters" aria-label="Filter by category">
@@ -96,7 +115,6 @@
             <button class="filter-chip" data-category="mattress-protectors" type="button">Mattress protectors</button>
           </div>
           <div class="filter-controls">
-            <label class="search-control"><span class="visually-hidden">Search products</span><input id="product-search" type="search" placeholder="Search bedding"><span aria-hidden="true">⌕</span></label>
             <label class="select-control"><span class="visually-hidden">Filter by size</span><select id="size-filter"><option value="">All sizes</option><option>Single</option><option>Double</option><option>Queen</option><option>King</option></select></label>
             <label class="select-control"><span class="visually-hidden">Sort products</span><select id="sort-products"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A to Z</option></select></label>
           </div>
@@ -108,44 +126,66 @@
       </section>
 
       <section class="story-section" id="our-story">
-        <div class="story-photo" role="img" aria-label="A softly layered bed ready for a restful night"></div>
+        <div class="story-photo" role="img" aria-label="A softly layered bed ready for a restful night">
+          <span class="story-photo-badge"><b>QBC</b><span>COMFORT STARTS AT HOME</span></span>
+        </div>
         <div class="story-copy">
-          <p class="eyebrow">A WARMER WAY TO WIND DOWN</p>
-          <h2>Home should feel<br>like a <em>deep breath.</em></h2>
-          <p>Quality Beddings Collection is here to make the everyday feel a little more special. From family favourites to those hotel-inspired finishing touches, we believe a good night's rest belongs to everyone.</p>
+          <p class="eyebrow">MADE FOR THE WAY YOU LIVE</p>
+          <h2>Better nights begin<br>with <em>feeling at home.</em></h2>
+          <p>At Quality Beddings Collection, we believe comfort should be part of every day. Find the soft layers, favourite colours, and thoughtful details that make your bedroom feel like yours.</p>
+          <div class="story-promise"><span aria-hidden="true">✦</span><span><strong>Sleep better. Live better.</strong><small>Everyday comfort, chosen with care.</small></span></div>
           <a href="#shop" class="button button-outline">Find your comfort <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
       <section class="contact-section" id="contact">
         <div class="contact-copy">
-          <p class="eyebrow">A REAL PERSON, ALWAYS</p>
-          <h2>Need a hand<br>finding your <em>comfort?</em></h2>
-          <p>Questions about a size, an order, or delivery? Leave us a note and we’ll get back to you.</p>
-          <a class="button button-outline" id="contact-whatsapp" href="#">Chat with us on WhatsApp <span aria-hidden="true">↗</span></a>
+          <p class="eyebrow">YOUR COMFORT, OUR PRIORITY</p>
+          <h2>Let’s find your<br>kind of <em>comfort.</em></h2>
+          <p>Choosing a size? Need help with an order or delivery? Our team is happy to help you make the right choice.</p>
+          <div class="contact-support-list">
+            <div class="contact-support-item"><span>01</span><div><strong>Product advice</strong><small>Find the right fit for your bed.</small></div></div>
+            <div class="contact-support-item"><span>02</span><div><strong>Orders &amp; delivery</strong><small>Get help before or after checkout.</small></div></div>
+            <div class="contact-support-item"><span>03</span><div><strong>WhatsApp</strong><a class="contact-phone-number" id="contact-whatsapp-number" href="https://wa.me/254707177476" target="_blank" rel="noopener noreferrer">+254 707 177 476</a></div></div>
+          </div>
+          <a class="button button-gold contact-whatsapp" id="contact-whatsapp" href="https://wa.me/254707177476" target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp <span aria-hidden="true">↗</span></a>
         </div>
-        <form id="contact-form" class="contact-form">
-          <label class="form-field">Your name<input name="name" autocomplete="name" required maxlength="100"></label>
-          <label class="form-field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
-          <label class="form-field">How can we help?<textarea name="message" required maxlength="2000" rows="4"></textarea></label>
-          <button type="submit" class="button button-dark">Send your message <span aria-hidden="true">→</span></button>
-          <p class="form-message" id="contact-message" aria-live="polite"></p>
-        </form>
+        <div class="contact-form-card">
+          <div class="contact-form-heading">
+            <span class="contact-form-icon" aria-hidden="true">✉</span>
+            <div><h3>Send us a message</h3><p>We’ll get back to you as soon as we can.</p></div>
+          </div>
+          <form id="contact-form" class="contact-form">
+            <div class="contact-form-row">
+              <label class="form-field">Your name<input name="name" autocomplete="name" placeholder="How should we address you?" required maxlength="100"></label>
+              <label class="form-field">Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></label>
+            </div>
+            <label class="form-field">How can we help?<textarea name="message" placeholder="Tell us what you need help with..." required maxlength="2000" rows="5"></textarea></label>
+            <button type="submit" class="button button-gold">Send your message <span aria-hidden="true">→</span></button>
+            <p class="form-message" id="contact-message" aria-live="polite"></p>
+          </form>
+        </div>
       </section>
       <section class="delivery-strip" id="delivery">
-        <span class="delivery-icon">✳</span><div><strong>Good things, delivered with care.</strong><p id="delivery-copy">Cash on delivery is available. We’ll confirm your delivery fee and timing before dispatch.</p></div>
+        <span class="delivery-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 8h17v15H3zM20 13h5l4 5v5h-9z"></path><circle cx="9" cy="25" r="3"></circle><circle cx="24" cy="25" r="3"></circle><path d="M7 13h9M7 17h6"></path></svg></span>
+        <div class="delivery-copy"><small>DELIVERY, MADE SIMPLE</small><strong>Good things, delivered with care.</strong><p id="delivery-copy">Cash on delivery is available. We’ll confirm your delivery fee and timing before dispatch.</p></div>
+        <a class="delivery-help" href="#contact">Questions about delivery? <span aria-hidden="true">→</span></a>
       </section>
     </main>
 
     <footer>
       <div class="footer-main">
         <div class="footer-brand">
-          <img src="assets/logo/IMG-20261122-WA0038.jpg" alt="Quality Beddings Collection">
-          <p>Sleep like royalty.<br>Wake up feeling at home.</p>
+          <a class="footer-brand-link" href="#" aria-label="Quality Beddings Collection home">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M5 25V14m0 7h26v8M5 18h26a3 3 0 0 1 3 3v3H5m7-7v-4a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v4"></path></svg></span>
+            <span class="brand-copy"><strong>Quality Beddings<br><em>Collection</em></strong><small>SLEEP LIKE ROYALTY</small></span>
+          </a>
+          <p>Soft layers. Restful nights.<br>A little more comfort, every day.</p>
+          <span class="footer-location"><span aria-hidden="true">✦</span> Kenya · Prices in KSh</span>
         </div>
-        <div class="footer-links"><strong>Explore</strong><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#our-story">Our story</a></div>
-        <div class="footer-links"><strong>We're here for you</strong><a href="#contact">Contact form</a><a href="#" id="footer-whatsapp">Chat on WhatsApp</a><a href="#" id="footer-email">Email us</a><a href="#delivery">Delivery information</a></div>
-        <div class="footer-note"><span class="footer-flower">✳</span><p>Made for the moments<br>that feel like home.</p></div>
+        <nav class="footer-links" aria-label="Explore the store"><strong>Explore</strong><a href="#shop">Shop all</a><a href="#collections">Shop by category</a><a href="#our-story">Our story</a></nav>
+        <nav class="footer-links" aria-label="Customer support"><strong>Customer care</strong><a href="#contact">Contact us</a><a href="#" id="footer-whatsapp">Chat on WhatsApp</a><a href="#" id="footer-email">Email us</a><a href="#delivery">Delivery information</a><button type="button" id="footer-track-order">Track my order</button></nav>
+        <div class="footer-note"><span class="footer-note-mark" aria-hidden="true">Q</span><p>Sleep better.<br><strong>Live beautifully.</strong></p><small>Quality Beddings Collection</small></div>
       </div>
       <div class="footer-bottom"><span>© <span id="year"></span> Quality Beddings Collection</span><span>Kenya <b>·</b> Prices in KSh</span><a href="admin.html" id="admin-entry" hidden>Store admin</a></div>
     </footer>

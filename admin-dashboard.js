@@ -288,51 +288,66 @@ async function submitProduct(event) {
   setStatus("#product-status", "Your photo will be stored in Supabase and the listing will go live after it saves.");
   let uploadedPath = null;
   let newImageUrl = existing?.image_url || "";
-  if (photo.size) {
-    const extension = photo.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-    uploadedPath = `${state.user.id}/${crypto.randomUUID()}.${extension}`;
-    const upload = await supabase.storage.from("product-images").upload(uploadedPath, photo, { contentType: photo.type, upsert: false });
-    if (upload.error) {
-      console.error(upload.error);
-      setStatus("#product-status", "Photo upload failed. Check your connection and try again.", true);
-      finishSaving();
+  try {
+    if (photo.size) {
+      const extension = photo.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      uploadedPath = `${state.user.id}/${crypto.randomUUID()}.${extension}`;
+      const upload = await supabase.storage.from("product-images").upload(uploadedPath, photo, { contentType: photo.type, upsert: false });
+      if (upload.error) {
+        console.error(upload.error);
+        setStatus("#product-status", "Photo upload failed. Check your connection and try again.", true);
+        return;
+      }
+      newImageUrl = supabase.storage.from("product-images").getPublicUrl(uploadedPath).data.publicUrl;
+    }
+    const result = await supabase.rpc("admin_upsert_product", {
+      p_product_id: id,
+      p_name: data.get("name").trim(),
+      p_category: data.get("category"),
+      p_description: data.get("description").trim() || null,
+      p_image_url: newImageUrl,
+      p_badge: data.get("badge").trim() || null,
+      p_variants: variants
+    });
+    if (result.error) {
+      console.error(result.error);
+      if (uploadedPath) {
+        const cleanup = await supabase.storage.from("product-images").remove([uploadedPath]);
+        if (cleanup.error) console.error("Could not remove the unpublished product photo:", cleanup.error);
+      }
+      setStatus("#product-status", "The product could not be published. Your live listing was not changed. Check the details and try again.", true);
       return;
     }
-    newImageUrl = supabase.storage.from("product-images").getPublicUrl(uploadedPath).data.publicUrl;
-  }
-  const result = await supabase.rpc("admin_upsert_product", {
-    p_product_id: id,
-    p_name: data.get("name").trim(),
-    p_category: data.get("category"),
-    p_description: data.get("description").trim() || null,
-    p_image_url: newImageUrl,
-    p_badge: data.get("badge").trim() || null,
-    p_variants: variants
-  });
-  if (result.error) {
-    console.error(result.error);
-    if (uploadedPath) {
-      const cleanup = await supabase.storage.from("product-images").remove([uploadedPath]);
-      if (cleanup.error) console.error("Could not remove the unpublished product photo:", cleanup.error);
+    if (uploadedPath && existing?.image_url) {
+      const oldPath = storagePathFromPublicUrl(existing.image_url);
+      if (oldPath) {
+        try {
+          const cleanup = await supabase.storage.from("product-images").remove([oldPath]);
+          if (cleanup.error) console.error("The product is live, but its previous photo could not be removed:", cleanup.error);
+        } catch (error) {
+          console.error("The product is live, but its previous photo could not be removed:", error);
+        }
+      }
     }
-    setStatus("#product-status", "The product could not be published. Your live listing was not changed. Check the details and try again.", true);
-    finishSaving();
-    return;
-  }
-  if (uploadedPath && existing?.image_url) {
-    const oldPath = storagePathFromPublicUrl(existing.image_url);
-    if (oldPath) {
-      const cleanup = await supabase.storage.from("product-images").remove([oldPath]);
-      if (cleanup.error) console.error("The product is live, but its previous photo could not be removed:", cleanup.error);
+    try {
+      await loadAdminState();
+      resetProductForm();
+      toast(existing ? "Product updated and live in your shop." : "Product published and live in your shop.");
+    } catch (error) {
+      console.error(error);
+      setStatus("#product-status", "The product was saved, but the dashboard could not refresh. Reload to see the live listing.", true);
     }
-  }
-  try {
-    await loadAdminState();
-    resetProductForm();
-    toast(existing ? "Product updated and live in your shop." : "Product published and live in your shop.");
   } catch (error) {
-    console.error(error);
-    setStatus("#product-status", "The product was saved, but the dashboard could not refresh. Reload to see the live listing.", true);
+    console.error("Product upload or save failed:", error);
+    if (uploadedPath) {
+      try {
+        const cleanup = await supabase.storage.from("product-images").remove([uploadedPath]);
+        if (cleanup.error) console.error("Could not remove the unpublished product photo:", cleanup.error);
+      } catch (cleanupError) {
+        console.error("Could not remove the unpublished product photo:", cleanupError);
+      }
+    }
+    setStatus("#product-status", "We couldn't confirm the save. Check the product list before trying again.", true);
   } finally {
     finishSaving();
   }
@@ -459,17 +474,23 @@ async function bindEvents() {
     const button = $("button[type=submit]", event.currentTarget);
     button.disabled = true;
     setStatus("#login-status", "Signing in…");
-    const { data: result, error } = await supabase.auth.signInWithPassword({
-      email: data.get("email").trim(),
-      password: data.get("password")
-    });
-    button.disabled = false;
-    if (error) {
-      console.error(error);
-      setStatus("#login-status", "Sign-in failed. Check the email and password, then try again.", true);
-      return;
+    try {
+      const { data: result, error } = await supabase.auth.signInWithPassword({
+        email: data.get("email").trim(),
+        password: data.get("password")
+      });
+      if (error) {
+        console.error(error);
+        setStatus("#login-status", "Sign-in failed. Check the email and password, then try again.", true);
+        return;
+      }
+      await authorizeUser(result.user);
+    } catch (error) {
+      console.error("Admin sign-in request failed:", error);
+      setStatus("#login-status", "We couldn't connect to the account service. Please try again.", true);
+    } finally {
+      button.disabled = false;
     }
-    await authorizeUser(result.user);
   });
   $("#admin-signout").addEventListener("click", async () => {
     const { error } = await supabase.auth.signOut();

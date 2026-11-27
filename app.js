@@ -245,13 +245,31 @@ async function loadAccount() {
 }
 
 function accountMarkup({ addresses = [], orders = [] } = {}) {
+  const accountName = state.user.user_metadata?.full_name || state.user.email?.split("@")[0] || "there";
+  const accountInitial = accountName.trim().charAt(0).toUpperCase() || "Q";
   const orderRows = orders.length ? orders.map((order) => {
     const items = (order.order_items || []).map((item) => `${item.quantity} × ${escapeHtml(item.product_name)} (${escapeHtml(item.size)}, ${escapeHtml(moneyText(item.unit_price_ksh))})`).join(", ");
-    return `<div class="account-row"><div><strong>${escapeHtml(order.order_number || order.id.slice(0, 8))}</strong><small>${escapeHtml(new Date(order.created_at).toLocaleDateString("en-KE"))} · ${escapeHtml(items)}</small></div><div><strong>${escapeHtml(moneyText(order.total_ksh))}</strong><small>${escapeHtml(formatCategory(order.status))}</small></div></div>`;
+    const stages = ["Order placed", "Confirmed", "On its way", "Delivered"];
+    const progress = { pending: 0, confirmed: 1, dispatched: 2, delivered: 3 }[order.status] ?? 0;
+    const tracking = order.status === "cancelled"
+      ? `<p class="tracking-cancelled">This order was cancelled. Contact us if you need help.</p>`
+      : `<ol class="tracking-steps" aria-label="Order progress">${stages.map((stage, index) => {
+        const complete = index <= progress;
+        const current = index === progress;
+        return `<li class="tracking-step ${complete ? "is-complete" : ""} ${current ? "is-current" : ""}"><span class="tracking-dot">${index < progress ? "✓" : index + 1}</span><span>${stage}</span></li>`;
+      }).join("")}</ol>`;
+    return `<article class="tracking-card">
+      <header class="tracking-card-head"><div><small>ORDER REFERENCE</small><strong>${escapeHtml(order.order_number || order.id.slice(0, 8))}</strong></div><div class="tracking-total"><small>${escapeHtml(new Date(order.created_at).toLocaleDateString("en-KE"))}</small><strong>${escapeHtml(moneyText(order.total_ksh))}</strong></div></header>
+      <p class="tracking-items">${escapeHtml(items)}</p>
+      ${tracking}
+    </article>`;
   }).join("") : `<p class="message">Your orders will appear here after checkout.</p>`;
   const addressRows = addresses.map((address) => `<div class="account-row"><div><strong>${escapeHtml(address.label || "Delivery address")}</strong><small>${escapeHtml(address.recipient_name)} · ${escapeHtml(address.phone)}<br>${escapeHtml(address.address_line)}, ${escapeHtml(address.area)}, ${escapeHtml(address.county)}</small></div><button type="button" class="small-button" data-delete-address="${escapeHtml(address.id)}">Remove</button></div>`).join("");
-  return `<h2 class="dialog-title">Hello, ${escapeHtml(state.user.user_metadata?.full_name || state.user.email?.split("@")[0] || "there")}</h2>
-    <p class="dialog-lead">${escapeHtml(state.user.email || "")} · Your comfort, all in one place.</p>
+  return `<div class="account-profile">
+      <span class="account-avatar" aria-hidden="true">${escapeHtml(accountInitial)}</span>
+      <div class="account-profile-copy"><p class="eyebrow">YOUR CUSTOMER PROFILE</p><h2 class="dialog-title">Hello, ${escapeHtml(accountName)}</h2>
+      <p class="dialog-lead">${escapeHtml(state.user.email || "")} · Your comfort, all in one place.</p></div>
+    </div>
     <div class="account-links"><button class="small-button" type="button" data-signout>Sign out</button>${state.isAdmin ? `<a class="small-button" href="admin.html" data-admin>Open store dashboard</a>` : ""}</div>
     <div class="admin-section"><h3>Your order history</h3><div class="account-list">${orderRows}</div></div>
     <div class="admin-section"><h3>Saved delivery details</h3><div class="account-list">${addressRows || `<p class="message">Add an address during checkout to save it here.</p>`}</div></div>
@@ -273,7 +291,7 @@ async function openAccount() {
 
 async function submitAuth(event) {
   event.preventDefault();
-  const form = event.currentTarget;
+  const form = event.target;
   const data = new FormData(form);
   const signup = state.authMode === "signup";
   const submit = $("button[type=submit]", form);
@@ -322,7 +340,7 @@ async function submitAuth(event) {
 
 async function submitPasswordReset(event) {
   event.preventDefault();
-  const email = new FormData(event.currentTarget).get("email").trim();
+  const email = new FormData(event.target).get("email").trim();
   const { error } = await state.supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
   if (error) {
     console.error(error);
@@ -334,7 +352,7 @@ async function submitPasswordReset(event) {
 
 async function submitPasswordUpdate(event) {
   event.preventDefault();
-  const password = new FormData(event.currentTarget).get("password");
+  const password = new FormData(event.target).get("password");
   const { error } = await state.supabase.auth.updateUser({ password });
   if (error) {
     console.error(error);
@@ -422,7 +440,7 @@ async function openCheckout(message = "") {
 
 async function submitOrder(event) {
   event.preventDefault();
-  const form = event.currentTarget;
+  const form = event.target;
   const data = new FormData(form);
   const button = $("button[type=submit]", form);
   button.disabled = true;
@@ -545,7 +563,7 @@ function addVariantRow(size = "", price = "", stock = "", id = "") {
 
 async function submitProduct(event) {
   event.preventDefault();
-  const form = event.currentTarget;
+  const form = event.target;
   const data = new FormData(form);
   const button = $("button[type=submit]", form);
   const productId = form.dataset.productId || null;
@@ -739,12 +757,19 @@ function setupContactLinks() {
     $("#contact-whatsapp").href = url;
     $("#contact-whatsapp").target = "_blank";
     $("#contact-whatsapp").rel = "noopener noreferrer";
+    $("#contact-whatsapp-number").href = url;
+    $("#contact-whatsapp-number").target = "_blank";
+    $("#contact-whatsapp-number").rel = "noopener noreferrer";
   } else {
     $("#footer-whatsapp").addEventListener("click", (event) => {
       event.preventDefault();
       showToast("Add your WhatsApp number in supabase-config.js.");
     });
     $("#contact-whatsapp").addEventListener("click", (event) => {
+      event.preventDefault();
+      showToast("Add your WhatsApp number in supabase-config.js.");
+    });
+    $("#contact-whatsapp-number").addEventListener("click", (event) => {
       event.preventDefault();
       showToast("Add your WhatsApp number in supabase-config.js.");
     });
@@ -784,7 +809,10 @@ async function submitContactMessage(event) {
 
 function bindEvents() {
   $("#account-open").addEventListener("click", openAccount);
+  $("#track-order-open").addEventListener("click", openAccount);
+  $("#footer-track-order").addEventListener("click", openAccount);
   $("#cart-open").addEventListener("click", openCart);
+  $("#search-submit").addEventListener("click", () => $("#shop").scrollIntoView({ behavior: "smooth" }));
   $("#cart-close").addEventListener("click", closeCart);
   $("#drawer-scrim").addEventListener("click", closeCart);
   $("#continue-shopping").addEventListener("click", closeCart);
