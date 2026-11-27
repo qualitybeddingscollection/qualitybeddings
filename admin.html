@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#552044">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Store Admin | Quality Beddings Collection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="admin.css">
+    <script src="supabase-config.js"></script>
+    <script type="module" src="admin-dashboard.js"></script>
+  </head>
+  <body class="admin-page">
+    <header class="admin-topbar">
+      <a class="admin-brand" href="index.html"><img src="assets/logo/IMG-20261122-WA0038.jpg" alt="Quality Beddings Collection"><span>Store admin</span></a>
+      <div class="admin-top-actions"><a class="admin-store-link" href="index.html">View storefront ↗</a><button class="small-button" id="admin-signout" type="button" hidden>Sign out</button></div>
+    </header>
+    <main class="admin-main">
+      <section id="admin-login" class="admin-auth-card" hidden>
+        <p class="eyebrow">PRIVATE STORE ACCESS</p>
+        <h1>Welcome to your dashboard.</h1>
+        <p>Sign in with the administrator account to publish the bedding photos you send, set prices and sizes, and manage incoming orders.</p>
+        <form id="admin-login-form" class="form-stack">
+          <label class="form-field">Administrator email<input name="email" type="email" autocomplete="username" required maxlength="254"></label>
+          <label class="form-field">Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="button button-dark form-submit" type="submit">Sign in to admin <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="admin-status" id="login-status" aria-live="polite"></p>
+        <a class="admin-back-link" href="index.html">← Back to the storefront</a>
+      </section>
+
+      <section id="admin-setup" class="admin-auth-card" hidden>
+        <p class="eyebrow">ONE-TIME STORE SETUP</p>
+        <h1>Connect your shop.</h1>
+        <p>To publish pictures and products, add your Supabase project URL and public anon key to <code>supabase-config.js</code>, then run <code>supabase-schema.sql</code> in your Supabase SQL Editor.</p>
+        <p class="admin-setup-note">After that, create your account from the storefront and promote its email to administrator using the SQL instructions in <code>README.md</code>. No private service key belongs in this website.</p>
+        <a class="button button-dark" href="index.html">Go to storefront <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section id="admin-access-denied" class="admin-auth-card" hidden>
+        <p class="eyebrow">PRIVATE STORE ACCESS</p>
+        <h1>Admin access required.</h1>
+        <p id="access-message">This account is not an administrator. Ask the store owner to grant admin access in Supabase.</p>
+        <div class="admin-top-actions"><button class="button button-outline" id="access-signout" type="button">Sign out</button><a class="admin-back-link" href="index.html">Back to storefront</a></div>
+      </section>
+
+      <section id="admin-dashboard" hidden>
+        <div class="dashboard-welcome">
+          <div><p class="eyebrow">YOUR STORE, AT A GLANCE</p><h1>Good day<span id="admin-name"></span>.</h1><p>Publish the new bedding photos you send, keep prices and stock up to date, and take care of every order.</p></div>
+          <a class="button button-dark" href="#publish-product">Add a product <span aria-hidden="true">＋</span></a>
+        </div>
+        <div class="dashboard-stats" aria-label="Store overview">
+          <article><span>Live products</span><strong id="stat-products">—</strong><small>Visible in your storefront</small></article>
+          <article><span>Orders to review</span><strong id="stat-orders">—</strong><small>Pending confirmation</small></article>
+          <article><span>Customer messages</span><strong id="stat-messages">—</strong><small>Waiting for a reply</small></article>
+        </div>
+        <nav class="admin-tabs" aria-label="Dashboard sections">
+          <a class="is-current" href="#publish-product">Publish</a>
+          <a href="#products">Products</a>
+          <a href="#orders">Orders</a>
+          <a href="#messages">Messages</a>
+        </nav>
+
+        <section class="dashboard-section" id="publish-product">
+          <div class="dashboard-section-heading"><div><p class="eyebrow">FROM YOUR PHOTO TO LIVE LISTING</p><h2 id="product-form-title">Publish a product</h2><p>Upload a product photo, enter the details, then publish. It appears in your shop as soon as it saves.</p></div></div>
+          <div class="product-editor">
+            <form class="admin-product-form" id="admin-product-form">
+              <input name="productId" type="hidden">
+              <div class="admin-form-grid">
+                <label class="form-field">Product name<input name="name" required maxlength="120" placeholder="e.g. Soft-touch floral bedsheet set"></label>
+                <label class="form-field">Product category<select name="category" required><option value="bedsheets">Bedsheets</option><option value="duvets">Duvets</option><option value="comforters">Comforters</option><option value="blankets">Blankets</option><option value="pillows">Pillows</option><option value="mattress-protectors">Mattress protectors</option></select></label>
+                <label class="form-field admin-form-wide">Description <span class="optional-note">Optional</span><textarea name="description" rows="3" maxlength="1000" placeholder="Material, what's included, care details, and anything customers should know."></textarea></label>
+                <label class="form-field admin-form-wide">Product photo <span class="optional-note" id="photo-requirement">Required · JPEG, PNG, or WebP · up to 5 MB</span>
+                  <input name="photo" id="product-photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+                </label>
+                <label class="form-field">Product label <span class="optional-note">Optional</span><input name="badge" maxlength="40" placeholder="New arrival"></label>
+              </div>
+              <div class="variant-editor-section">
+                <div class="variant-heading"><div><strong>Size, price &amp; stock</strong><small>Add a row for each size option you sell. All prices are in KSh.</small></div><button class="small-button" id="add-admin-variant" type="button">＋ Add size</button></div>
+                <div id="admin-variant-rows" class="admin-variant-rows"></div>
+              </div>
+              <div class="admin-form-actions"><button class="button button-dark" id="publish-product-button" type="submit">Publish product <span aria-hidden="true">→</span></button><button class="button button-outline" id="cancel-edit" type="button" hidden>Cancel editing</button><p class="admin-status" id="product-status" aria-live="polite"></p></div>
+            </form>
+            <aside class="photo-preview-panel"><p class="eyebrow">PHOTO PREVIEW</p><div class="photo-preview-frame"><img id="photo-preview" alt="Product photo preview" hidden><div id="photo-placeholder"><span>✳</span><strong>Your product photo<br>will appear here</strong><small>Clear, well-lit product photos help customers choose.</small></div></div><p class="preview-footnote" id="photo-file-name">Images are uploaded securely to your Supabase product storage.</p></aside>
+          </div>
+        </section>
+
+        <section class="dashboard-section" id="products">
+          <div class="dashboard-section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Products</h2><p>Update prices and stock, or archive a listing when it is no longer available.</p></div><label class="admin-search"><span class="visually-hidden">Search your products</span><input id="admin-product-search" type="search" placeholder="Search products"></label></div>
+          <div class="admin-product-list" id="admin-product-list"><p class="admin-loading">Loading your products…</p></div>
+        </section>
+
+        <section class="dashboard-section" id="orders">
+          <div class="dashboard-section-heading"><div><p class="eyebrow">FULFIL EVERY ORDER</p><h2>Orders</h2><p>Customers pay cash on delivery. Update status as you confirm, dispatch, and deliver.</p></div><button class="small-button" id="refresh-orders" type="button">Refresh</button></div>
+          <div class="admin-order-list" id="admin-order-list"><p class="admin-loading">Loading orders…</p></div>
+        </section>
+
+        <section class="dashboard-section" id="messages">
+          <div class="dashboard-section-heading"><div><p class="eyebrow">HERE FOR YOUR CUSTOMERS</p><h2>Messages</h2><p>Customer questions from the storefront contact form.</p></div></div>
+          <div class="admin-message-list" id="admin-message-list"><p class="admin-loading">Loading messages…</p></div>
+        </section>
+      </section>
+    </main>
+    <footer class="admin-footer"><span>Quality Beddings Collection · Private store admin</span><a href="index.html">Return to shop →</a></footer>
+    <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
