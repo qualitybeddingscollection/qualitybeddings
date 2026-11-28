@@ -55,6 +55,15 @@ function setStatus(selector, text, isError = false) {
   element.classList.toggle("is-error", isError);
 }
 
+function isEmailRateLimitError(error) {
+  const details = `${error?.code || ""} ${error?.message || ""}`.toLowerCase();
+  return details.includes("email rate limit") || details.includes("over_email_send_rate_limit");
+}
+
+function emailRateLimitMessage() {
+  return "Supabase has temporarily limited email delivery. Don’t request another verification or reset email now. Wait for the limit to clear; signing in does not send email, so try signing in directly once the account is verified.";
+}
+
 function toast(message) {
   const element = $("#admin-toast");
   element.textContent = message;
@@ -601,7 +610,9 @@ async function bindEvents() {
       setStatus("#password-reset-status", "If an account exists for that email, a secure reset link is on its way.");
     } catch (error) {
       console.error("Admin password reset request failed:", error);
-      setStatus("#password-reset-status", error.message || "We couldn't send the reset link. Please try again.", true);
+      setStatus("#password-reset-status", isEmailRateLimitError(error)
+        ? emailRateLimitMessage()
+        : error.message || "We couldn't send the reset link. Please try again.", true);
     } finally {
       button.disabled = false;
     }
@@ -615,7 +626,9 @@ async function bindEvents() {
       setStatus("#login-status", "If this account needs verification, a confirmation email is on its way.");
     } catch (error) {
       console.error("Admin verification email request failed:", error);
-      setStatus("#login-status", error.message || "We couldn't resend the verification email. Please try again.", true);
+      setStatus("#login-status", isEmailRateLimitError(error)
+        ? emailRateLimitMessage()
+        : error.message || "We couldn't resend the verification email. Please try again.", true);
     }
   });
   $("#admin-first-admin-form").addEventListener("submit", async (event) => {
@@ -679,6 +692,8 @@ async function bindEvents() {
         console.error(error);
         const message = error.code === "email_not_confirmed"
           ? "This account's email is not verified yet. Check your inbox or request a new verification email."
+          : isEmailRateLimitError(error)
+            ? emailRateLimitMessage()
           : error.code === "invalid_credentials"
             ? "Supabase could not verify this email and password. If this account already existed, use Forgot password to set a new password."
             : `Sign-in failed: ${error.message || "Please try again."}`;
