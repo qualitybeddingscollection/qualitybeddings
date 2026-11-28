@@ -1,5 +1,6 @@
 -- Run in Supabase SQL Editor on an existing project to repair product variant
 -- saving and visibility. This does not recreate or delete any tables.
+-- Safe to rerun: it replaces the product-save function and availability trigger.
 
 begin;
 
@@ -79,6 +80,14 @@ begin
     end if;
   end if;
 
+  delete from public.product_variants pv
+  where pv.product_id = v_product_id
+    and not exists (
+      select 1
+      from jsonb_array_elements(p_variants) as submitted(value)
+      where nullif(submitted.value->>'id', '')::uuid = pv.id
+    );
+
   for v_item in select value from jsonb_array_elements(p_variants)
   loop
     if jsonb_typeof(v_item) <> 'object'
@@ -117,13 +126,6 @@ begin
     end if;
   end loop;
 
-  delete from public.product_variants pv
-  where pv.product_id = v_product_id
-    and not exists (
-      select 1
-      from jsonb_array_elements(p_variants) as submitted(value)
-      where nullif(submitted.value->>'id', '')::uuid = pv.id
-    );
   return v_product_id;
 end;
 $$;
