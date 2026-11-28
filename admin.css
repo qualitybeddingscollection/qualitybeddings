@@ -14,6 +14,8 @@
 .admin-auth-card .form-stack { margin: 22px 0 13px; }
 .admin-auth-card .button { width: 100%; }
 .admin-auth-card .admin-back-link { display: inline-block; margin-top: 20px; }
+.admin-auth-help { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+.admin-auth-help .text-link, #back-to-admin-login { padding: 0; border: 0; background: none; color: var(--plum); font-size: 10px; cursor: pointer; }
 .admin-auth-card code { color: var(--plum); }
 .admin-setup-note { padding: 12px 14px; border-left: 2px solid var(--gold); background: var(--gold-pale); }
 .admin-status { min-height: 16px; margin: 6px 0 0; color: var(--plum); font-size: 10px; line-height: 1.6; }

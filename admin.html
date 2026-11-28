@@ -30,7 +30,23 @@
           <button class="button button-dark form-submit" type="submit">Sign in to admin <span aria-hidden="true">→</span></button>
         </form>
         <p class="admin-status" id="login-status" aria-live="polite"></p>
+        <div class="admin-auth-help">
+          <button class="text-link" id="admin-forgot-password" type="button">Forgot password?</button>
+          <button class="text-link" id="admin-resend-confirmation" type="button">Resend verification email</button>
+        </div>
         <a class="admin-back-link" href="index.html">← Back to the storefront</a>
+      </section>
+
+      <section id="admin-password-reset" class="admin-auth-card" hidden>
+        <p class="eyebrow">ACCOUNT RECOVERY</p>
+        <h1>Reset your password.</h1>
+        <p>We’ll send a secure password-reset link to the administrator email. Open it, set a new password on the storefront page, then return here to sign in.</p>
+        <form id="admin-password-reset-form" class="form-stack">
+          <label class="form-field">Administrator email<input name="email" type="email" autocomplete="email" required maxlength="254" value="qualitybeddingscollection@gmail.com"></label>
+          <button class="button button-dark form-submit" type="submit">Send reset link <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="admin-status" id="password-reset-status" aria-live="polite"></p>
+        <button class="text-link" id="back-to-admin-login" type="button">Back to sign in</button>
       </section>
 
       <section id="admin-first-admin" class="admin-auth-card" hidden>

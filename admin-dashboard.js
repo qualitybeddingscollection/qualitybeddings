@@ -71,14 +71,27 @@ function showLogin() {
   setVisible("#admin-dashboard", false);
   setVisible("#admin-setup", false);
   setVisible("#admin-first-admin", false);
+  setVisible("#admin-password-reset", false);
   setVisible("#admin-access-denied", false);
   setVisible("#admin-login", true);
   setVisible("#admin-signout", false);
 }
 
+function showPasswordReset(message = "", isError = false) {
+  setVisible("#admin-dashboard", false);
+  setVisible("#admin-setup", false);
+  setVisible("#admin-first-admin", false);
+  setVisible("#admin-login", false);
+  setVisible("#admin-password-reset", true);
+  setVisible("#admin-access-denied", false);
+  setVisible("#admin-signout", false);
+  setStatus("#password-reset-status", message, isError);
+}
+
 function showFirstAdmin(message = "", isError = false) {
   setVisible("#admin-dashboard", false);
   setVisible("#admin-setup", false);
+  setVisible("#admin-password-reset", false);
   setVisible("#admin-login", false);
   setVisible("#admin-access-denied", false);
   setVisible("#admin-first-admin", true);
@@ -88,6 +101,7 @@ function showFirstAdmin(message = "", isError = false) {
 
 function showDashboard() {
   setVisible("#admin-login", false);
+  setVisible("#admin-password-reset", false);
   setVisible("#admin-setup", false);
   setVisible("#admin-first-admin", false);
   setVisible("#admin-access-denied", false);
@@ -100,6 +114,7 @@ function showDashboard() {
 
 function showSetup() {
   setVisible("#admin-login", false);
+  setVisible("#admin-password-reset", false);
   setVisible("#admin-dashboard", false);
   setVisible("#admin-first-admin", false);
   setVisible("#admin-access-denied", false);
@@ -565,6 +580,44 @@ async function bindEvents() {
     showLogin();
     $("#admin-login-form").elements.email.value = firstAdminEmail;
   });
+  $("#admin-forgot-password").addEventListener("click", () => {
+    showPasswordReset();
+    $("#admin-password-reset-form").elements.email.value =
+      $("#admin-login-form").elements.email.value.trim() || firstAdminEmail;
+  });
+  $("#back-to-admin-login").addEventListener("click", () => showLogin());
+  $("#admin-password-reset-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const email = new FormData(form).get("email").trim();
+    const button = $("button[type=submit]", form);
+    button.disabled = true;
+    setStatus("#password-reset-status", "Sending a secure reset link…");
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin
+      });
+      if (error) throw error;
+      setStatus("#password-reset-status", "If an account exists for that email, a secure reset link is on its way.");
+    } catch (error) {
+      console.error("Admin password reset request failed:", error);
+      setStatus("#password-reset-status", error.message || "We couldn't send the reset link. Please try again.", true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $("#admin-resend-confirmation").addEventListener("click", async () => {
+    const email = $("#admin-login-form").elements.email.value.trim() || firstAdminEmail;
+    setStatus("#login-status", "Requesting a verification email…");
+    try {
+      const { error } = await supabase.auth.resend({ type: "signup", email });
+      if (error) throw error;
+      setStatus("#login-status", "If this account needs verification, a confirmation email is on its way.");
+    } catch (error) {
+      console.error("Admin verification email request failed:", error);
+      setStatus("#login-status", error.message || "We couldn't resend the verification email. Please try again.", true);
+    }
+  });
   $("#admin-first-admin-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -591,6 +644,12 @@ async function bindEvents() {
         }
       });
       if (error) throw error;
+      if (!result.session && result.user && Array.isArray(result.user.identities) && result.user.identities.length === 0) {
+        showLogin();
+        $("#admin-login-form").elements.email.value = firstAdminEmail;
+        setStatus("#login-status", "An account already exists for this email. Sign in using its existing password, or use Forgot password to set a new one.");
+        return;
+      }
       if (result.session && result.user) {
         await authorizeUser(result.user);
         return;
@@ -618,7 +677,12 @@ async function bindEvents() {
       });
       if (error) {
         console.error(error);
-        setStatus("#login-status", "Sign-in failed. Check the email and password, then try again.", true);
+        const message = error.code === "email_not_confirmed"
+          ? "This account's email is not verified yet. Check your inbox or request a new verification email."
+          : error.code === "invalid_credentials"
+            ? "Supabase could not verify this email and password. If this account already existed, use Forgot password to set a new password."
+            : `Sign-in failed: ${error.message || "Please try again."}`;
+        setStatus("#login-status", message, true);
         return;
       }
       await authorizeUser(result.user);
