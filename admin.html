@@ -25,7 +25,7 @@
         <h1>Welcome to your dashboard.</h1>
         <p>Sign in with the administrator account to publish the bedding photos you send, set prices and sizes, and manage incoming orders.</p>
         <form id="admin-login-form" class="form-stack">
-          <label class="form-field">Administrator email<input name="email" type="email" autocomplete="username" required maxlength="254"></label>
+          <label class="form-field">Administrator email<input name="email" type="email" autocomplete="username" required maxlength="254" value="qualitybeddingscollection@gmail.com"></label>
           <label class="form-field">Password<input name="password" type="password" autocomplete="current-password" required></label>
           <button class="button button-dark form-submit" type="submit">Sign in to admin <span aria-hidden="true">→</span></button>
         </form>
@@ -33,11 +33,25 @@
         <a class="admin-back-link" href="index.html">← Back to the storefront</a>
       </section>
 
+      <section id="admin-first-admin" class="admin-auth-card" hidden>
+        <p class="eyebrow">ONE-TIME OWNER SETUP</p>
+        <h1>Create the store admin.</h1>
+        <p>This private setup is available only until the first administrator is created. Use the store Gmail address and verify it to activate the dashboard.</p>
+        <form id="admin-first-admin-form" class="form-stack">
+          <label class="form-field">Administrator email<input name="email" type="email" value="qualitybeddingscollection@gmail.com" readonly></label>
+          <label class="form-field">Your name<input name="fullName" type="text" autocomplete="name" required maxlength="100"></label>
+          <label class="form-field">Create a password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+          <button class="button button-dark form-submit" type="submit">Create one-time admin account <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="admin-status" id="first-admin-status" aria-live="polite"></p>
+        <button class="text-link" id="show-admin-login" type="button">Already created this account? Sign in</button>
+      </section>
+
       <section id="admin-setup" class="admin-auth-card" hidden>
         <p class="eyebrow">ONE-TIME STORE SETUP</p>
         <h1>Connect your shop.</h1>
-        <p>To publish pictures and products, add your Supabase project URL and public anon key to <code>supabase-config.js</code>, then run <code>supabase-schema.sql</code> in your Supabase SQL Editor.</p>
-        <p class="admin-setup-note">After that, create your account from the storefront and promote its email to administrator using the SQL instructions in <code>README.md</code>. No private service key belongs in this website.</p>
+        <p>To publish pictures and products, configure the Supabase project URL and public anon key in <code>supabase-config.js</code>, then run <code>supabase-schema.sql</code> and <code>supabase-admin-setup.sql</code> in the Supabase SQL Editor.</p>
+        <p class="admin-setup-note">The one-time administrator account is created here using the verified qualitybeddingscollection@gmail.com address. No private service key belongs in this website.</p>
         <a class="button button-dark" href="index.html">Go to storefront <span aria-hidden="true">→</span></a>
       </section>
 

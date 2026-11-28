@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const config = window.QBC_CONFIG || {};
+const firstAdminEmail = "qualitybeddingscollection@gmail.com";
 const supabase = config.supabaseUrl && config.supabaseAnonKey
   ? createClient(config.supabaseUrl, config.supabaseAnonKey)
   : null;
@@ -27,10 +28,16 @@ const state = {
   previewUrl: null,
   busy: false,
   authorizingUserId: null,
-  authorizedUserId: null
+  authorizedUserId: null,
+  adminSetupComplete: true,
+  firstAdminSetupAvailable: false
 };
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+let adminRealtimeChannel = null;
+let adminRefreshTimer = null;
+let adminRefreshInterval = null;
+let adminVisibilityHandler = null;
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -63,14 +70,26 @@ function emptyMessage(message) {
 function showLogin() {
   setVisible("#admin-dashboard", false);
   setVisible("#admin-setup", false);
+  setVisible("#admin-first-admin", false);
   setVisible("#admin-access-denied", false);
   setVisible("#admin-login", true);
   setVisible("#admin-signout", false);
 }
 
+function showFirstAdmin(message = "", isError = false) {
+  setVisible("#admin-dashboard", false);
+  setVisible("#admin-setup", false);
+  setVisible("#admin-login", false);
+  setVisible("#admin-access-denied", false);
+  setVisible("#admin-first-admin", true);
+  setVisible("#admin-signout", false);
+  setStatus("#first-admin-status", message, isError);
+}
+
 function showDashboard() {
   setVisible("#admin-login", false);
   setVisible("#admin-setup", false);
+  setVisible("#admin-first-admin", false);
   setVisible("#admin-access-denied", false);
   setVisible("#admin-dashboard", true);
   setVisible("#admin-signout", true);
@@ -82,6 +101,7 @@ function showDashboard() {
 function showSetup() {
   setVisible("#admin-login", false);
   setVisible("#admin-dashboard", false);
+  setVisible("#admin-first-admin", false);
   setVisible("#admin-access-denied", false);
   setVisible("#admin-signout", false);
   setVisible("#admin-setup", true);
@@ -157,6 +177,56 @@ async function loadAdminState() {
   state.orders = ordersResult.data || [];
   state.messages = messagesResult.data || [];
   renderDashboard();
+}
+
+function startAdminUpdates() {
+  if (!adminRealtimeChannel) {
+    const scheduleRefresh = () => {
+      clearTimeout(adminRefreshTimer);
+      adminRefreshTimer = setTimeout(() => {
+        if (!state.authorizedUserId || document.visibilityState !== "visible") return;
+        loadAdminState().catch((error) => {
+          console.error("Live dashboard refresh failed:", error);
+          toast("The dashboard couldn't refresh. Try the Refresh button.");
+        });
+      }, 200);
+    };
+    adminRealtimeChannel = supabase.channel("admin-live-dashboard");
+    ["products", "product_variants", "orders", "contact_messages"].forEach((table) => {
+      adminRealtimeChannel.on("postgres_changes", { event: "*", schema: "public", table }, scheduleRefresh);
+    });
+    adminRealtimeChannel.subscribe((status) => {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.warn("Live admin updates are unavailable; automatic refresh will retry.");
+      }
+    });
+  }
+  if (!adminRefreshInterval) {
+    adminRefreshInterval = window.setInterval(() => {
+      if (!state.authorizedUserId || document.visibilityState !== "visible") return;
+      loadAdminState().catch((error) => {
+        console.error("Periodic dashboard refresh failed:", error);
+      });
+    }, 60000);
+  }
+  if (!adminVisibilityHandler) {
+    adminVisibilityHandler = () => {
+      if (!state.authorizedUserId || document.visibilityState !== "visible") return;
+      loadAdminState().catch((error) => {
+        console.error("Dashboard refresh after returning to the page failed:", error);
+      });
+    };
+    document.addEventListener("visibilitychange", adminVisibilityHandler);
+  }
+}
+
+function stopAdminUpdates() {
+  if (adminRealtimeChannel) {
+    supabase.removeChannel(adminRealtimeChannel);
+    adminRealtimeChannel = null;
+  }
+  clearInterval(adminRefreshInterval);
+  adminRefreshInterval = null;
 }
 
 function renderDashboard() {
@@ -445,20 +515,43 @@ async function authorizeUser(user) {
     setStatus("#login-status", "Administrator access could not be checked. Please refresh and try again.", true);
     return;
   }
+  if (data?.role !== "admin" && !state.adminSetupComplete && state.firstAdminSetupAvailable && user.email?.toLowerCase() === firstAdminEmail) {
+    try {
+      const { data: claimed, error: claimError } = await supabase.rpc("admin_claim_first_slot");
+      if (claimError) {
+        console.error(claimError);
+      } else if (claimed) {
+        state.adminSetupComplete = true;
+        data = { role: "admin" };
+      }
+    } catch (claimError) {
+      console.error("One-time admin claim failed:", claimError);
+    }
+  }
   if (data?.role !== "admin") {
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) console.error("Could not sign out a non-admin account:", signOutError);
+    const accessMessage = !state.adminSetupComplete && state.firstAdminSetupAvailable
+      ? user.email?.toLowerCase() === firstAdminEmail
+        ? "Verify qualitybeddingscollection@gmail.com, then sign in again to finish the one-time setup."
+        : "The first administrator must sign in with the verified qualitybeddingscollection@gmail.com account."
+      : "This account does not have administrator access.";
+    try {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) console.error("Could not sign out a non-admin account:", signOutError);
+    } catch (signOutError) {
+      console.error("Could not sign out a non-admin account:", signOutError);
+    }
     state.user = null;
     state.authorizingUserId = null;
-    setVisible("#admin-login", false);
-    setVisible("#admin-dashboard", false);
-    setVisible("#admin-setup", false);
-    setVisible("#admin-access-denied", true);
+    state.authorizedUserId = null;
+    stopAdminUpdates();
+    showLogin();
+    setStatus("#login-status", accessMessage, true);
     return;
   }
   state.authorizedUserId = user.id;
   state.authorizingUserId = null;
   showDashboard();
+  startAdminUpdates();
   try {
     await loadAdminState();
   } catch (error) {
@@ -468,6 +561,50 @@ async function authorizeUser(user) {
 }
 
 async function bindEvents() {
+  $("#show-admin-login").addEventListener("click", () => {
+    showLogin();
+    $("#admin-login-form").elements.email.value = firstAdminEmail;
+  });
+  $("#admin-first-admin-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const button = $("button[type=submit]", form);
+    button.disabled = true;
+    setStatus("#first-admin-status", "Creating your one-time administrator account…");
+    try {
+      const setup = await supabase.rpc("admin_setup_complete");
+      if (setup.error) throw setup.error;
+      if (setup.data) {
+        state.adminSetupComplete = true;
+        showLogin();
+        $("#admin-login-form").elements.email.value = firstAdminEmail;
+        setStatus("#login-status", "The one-time admin account already exists. Sign in to continue.");
+        return;
+      }
+      const { data: result, error } = await supabase.auth.signUp({
+        email: firstAdminEmail,
+        password: data.get("password"),
+        options: {
+          data: { full_name: data.get("fullName").trim() },
+          emailRedirectTo: new URL("admin.html", window.location.href).href
+        }
+      });
+      if (error) throw error;
+      if (result.session && result.user) {
+        await authorizeUser(result.user);
+        return;
+      }
+      showLogin();
+      $("#admin-login-form").elements.email.value = firstAdminEmail;
+      setStatus("#login-status", `Account created. Verify ${firstAdminEmail} from your inbox, then sign in here to finish setup.`);
+    } catch (error) {
+      console.error("One-time admin account creation failed:", error);
+      showFirstAdmin(error.message || "We couldn't create the admin account. Please try again.", true);
+    } finally {
+      button.disabled = false;
+    }
+  });
   $("#admin-login-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -501,12 +638,14 @@ async function bindEvents() {
     }
     state.user = null;
     state.authorizedUserId = null;
+    stopAdminUpdates();
     showLogin();
   });
   $("#access-signout").addEventListener("click", async () => {
     await supabase.auth.signOut();
     state.user = null;
     state.authorizedUserId = null;
+    stopAdminUpdates();
     showLogin();
   });
   $("#add-admin-variant").addEventListener("click", () => variantRow());
@@ -561,6 +700,7 @@ async function bindEvents() {
       state.user = null;
       state.authorizedUserId = null;
       state.authorizingUserId = null;
+      stopAdminUpdates();
       showLogin();
     } else {
       setTimeout(() => authorizeUser(session.user), 0);
@@ -573,8 +713,31 @@ async function init() {
     showSetup();
     return;
   }
+  let setup;
+  try {
+    setup = await supabase.rpc("admin_setup_complete");
+  } catch (error) {
+    console.error("One-time admin setup status could not be checked:", error);
+  }
+  if (!setup || setup.error) {
+    if (setup?.error) console.error("One-time admin setup status could not be checked:", setup.error);
+    state.firstAdminSetupAvailable = false;
+    state.adminSetupComplete = true;
+  } else {
+    state.firstAdminSetupAvailable = true;
+    state.adminSetupComplete = Boolean(setup.data);
+  }
   await bindEvents();
-  const { data, error } = await supabase.auth.getSession();
+  let data;
+  let error;
+  try {
+    ({ data, error } = await supabase.auth.getSession());
+  } catch (sessionError) {
+    console.error("Could not check the current sign-in:", sessionError);
+    showLogin();
+    setStatus("#login-status", "We couldn't check your sign-in. Refresh the page to try again.", true);
+    return;
+  }
   if (error) {
     console.error(error);
     showLogin();
@@ -582,7 +745,13 @@ async function init() {
     return;
   }
   if (data.session?.user) await authorizeUser(data.session.user);
-  else showLogin();
+  else if (!state.adminSetupComplete && state.firstAdminSetupAvailable) showFirstAdmin();
+  else {
+    showLogin();
+    if (!state.firstAdminSetupAvailable) {
+      setStatus("#login-status", "Run supabase-admin-setup.sql in Supabase to enable one-time admin setup and live updates.", true);
+    }
+  }
 }
 
 init();

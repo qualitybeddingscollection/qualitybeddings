@@ -429,6 +429,5 @@ grant update on public.contact_messages to authenticated;
 grant select, insert, update, delete on public.products, public.product_variants to authenticated;
 grant select, insert, update, delete on public.user_roles to authenticated;
 
--- After the first customer account is created, promote it from the Supabase SQL editor:
--- insert into public.user_roles (user_id, role)
--- select id, 'admin'::public.app_role from auth.users where email = 'YOUR_ADMIN_EMAIL';
+-- Run supabase-admin-setup.sql after this schema, then create the single
+-- administrator through the private /admin.html setup screen.

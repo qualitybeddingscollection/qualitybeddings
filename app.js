@@ -12,10 +12,15 @@ const state = {
   user: null,
   isAdmin: false,
   editingProductId: null,
-  authMode: "signin"
+  authMode: "signin",
+  productRefreshPromise: null,
+  productRefreshRequested: false,
+  productRefreshAt: 0
 };
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+let catalogChannel = null;
+let catalogRefreshTimer = null;
 const elements = {
   grid: $("#product-grid"),
   notice: $("#setup-notice"),
@@ -503,17 +508,63 @@ async function loadProducts() {
     renderProducts();
     return;
   }
-  const { data, error } = await state.supabase.from("products").select("id,name,category,description,image_url,badge,is_active,product_variants(id,size,price_ksh,is_available)").eq("is_active", true).order("created_at", { ascending: false });
-  if (error) {
-    console.error(error);
-    setNotice("We couldn't load the collection. Please refresh in a moment.", true);
-    elements.grid.innerHTML = `<div class="empty-state"><p>The collection couldn't be loaded.</p><p>Please try again shortly.</p></div>`;
-    return;
+  if (state.productRefreshPromise) {
+    state.productRefreshRequested = true;
+    return state.productRefreshPromise;
   }
-  state.products = data || [];
-  updateSizeOptions();
-  setNotice("", false);
-  renderProducts();
+  state.productRefreshPromise = (async () => {
+    do {
+      state.productRefreshRequested = false;
+      let result;
+      try {
+        result = await state.supabase.from("products").select("id,name,category,description,image_url,badge,is_active,product_variants(id,size,price_ksh,is_available)").eq("is_active", true).order("created_at", { ascending: false });
+      } catch (error) {
+        console.error("Product catalog request failed:", error);
+        setNotice("We couldn't load the collection. Please refresh in a moment.", true);
+        elements.grid.innerHTML = `<div class="empty-state"><p>The collection couldn't be loaded.</p><p>Please try again shortly.</p></div>`;
+        return;
+      }
+      if (result.error) {
+        console.error(result.error);
+        setNotice("We couldn't load the collection. Please refresh in a moment.", true);
+        elements.grid.innerHTML = `<div class="empty-state"><p>The collection couldn't be loaded.</p><p>Please try again shortly.</p></div>`;
+        return;
+      }
+      state.products = result.data || [];
+      state.productRefreshAt = Date.now();
+      updateSizeOptions();
+      setNotice("", false);
+      renderProducts();
+    } while (state.productRefreshRequested);
+  })();
+  try {
+    await state.productRefreshPromise;
+  } finally {
+    state.productRefreshPromise = null;
+  }
+}
+
+function startCatalogUpdates() {
+  const scheduleRefresh = () => {
+    clearTimeout(catalogRefreshTimer);
+    catalogRefreshTimer = setTimeout(() => {
+      if (document.visibilityState === "visible") loadProducts();
+    }, 180);
+  };
+  catalogChannel = state.supabase.channel("storefront-live-catalog")
+    .on("postgres_changes", { event: "*", schema: "public", table: "products" }, scheduleRefresh)
+    .on("postgres_changes", { event: "*", schema: "public", table: "product_variants" }, scheduleRefresh)
+    .subscribe((status) => {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.warn("Live product updates are unavailable; automatic refresh will retry.");
+      }
+    });
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") loadProducts();
+  }, 60000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Date.now() - state.productRefreshAt > 30000) loadProducts();
+  });
 }
 
 async function openProductAdmin(editId = null) {
@@ -951,6 +1002,7 @@ async function init() {
   state.user = session?.user || null;
   if (state.user) await loadAccount();
   await loadProducts();
+  startCatalogUpdates();
   state.supabase.auth.onAuthStateChange((event, sessionState) => {
     state.user = sessionState?.user || null;
     if (event === "PASSWORD_RECOVERY") openDialog(passwordUpdateForm());

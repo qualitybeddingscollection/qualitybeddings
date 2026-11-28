@@ -18,20 +18,13 @@ A mobile-friendly static storefront for Quality Beddings Collection. The fronten
 1. Create a Supabase project.
 2. In the Supabase SQL Editor, run `supabase-schema.sql` once against the new project.
 3. In `supabase-config.js`, set `supabaseUrl` and `supabaseAnonKey` using the project's **Project URL** and **anon/publishable key**. These are public browser values. Never put a `service_role` key in this file.
-4. Set `whatsappNumber` to the international phone number using digits only (for example, `2547XXXXXXXX`), set `supportEmail`, and review `deliveryNote` and `usdKshRate`.
+4. Set `whatsappNumber` to the international phone number using digits only (for example, `2547XXXXXXXX`), and review `deliveryNote` and `usdKshRate`. Customer support uses `qualitybeddingscollection@gmail.com`.
 5. In Supabase Authentication settings, configure the site URL and allowed redirect URLs for the deployed Render URL. Include your local development URL if you will test locally.
-6. Create the first customer account on the website. In Supabase SQL Editor, grant it admin access by replacing the email below:
+6. Run `supabase-admin-setup.sql` once in the Supabase SQL Editor. It enables live product/order/message updates and a database-enforced, one-time administrator setup. If this project already has more than one admin role, the unique-admin index will fail; resolve the existing duplicate roles before retrying instead of deleting accounts blindly.
+7. Open `/admin.html` and create the first administrator using `qualitybeddingscollection@gmail.com`. Verify the mailbox, then sign in with that account. The setup form disappears after the first admin is created, and the database will reject any second administrator. The one-time claim remains closed even if the admin role is later removed; do not delete or demote the owner without planning recovery.
+8. Use the private bed icon beside the storefront wordmark or open `/admin.html`. Upload a product photo, enter its name/category/description and each size's price and stock, then publish. Photos go into the Supabase `product-images` bucket; the product and its sizes go live together after the database save succeeds.
 
-   ```sql
-   insert into public.user_roles (user_id, role)
-   select id, 'admin'::public.app_role
-   from auth.users
-   where email = 'YOUR_ADMIN_EMAIL';
-   ```
-
-7. Sign out and back in to load the admin role. Use **Store admin** in the footer or open `/admin.html`. Upload the product photo you provide, enter its name/category/description and each size's price and stock, then publish. Photos go into the Supabase `product-images` bucket; the product and all its sizes go live together after the database save succeeds.
-
-The schema SQL is intended for a fresh project and is not an upgrade/migration script. It creates row-level security policies, the public `product-images` storage bucket, and the functions used by checkout and admin order management.
+`supabase-schema.sql` is intended for a fresh project and is not an upgrade/migration script. It creates row-level security policies, the public `product-images` storage bucket, and the functions used by checkout and admin order management. `supabase-admin-setup.sql` is a separate, idempotent setup script for the existing schema.
 
 ## Deploy on Render
 
