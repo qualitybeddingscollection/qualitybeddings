@@ -412,6 +412,14 @@ async function submitProduct(event) {
       setStatus("#product-status", "The product could not be published. Your live listing was not changed. Check the details and try again.", true);
       return;
     }
+    const savedProductId = result.data || id;
+    if (savedProductId) {
+      form.elements.productId.value = savedProductId;
+      $("#product-form-title").textContent = "Edit product";
+      $("#photo-requirement").textContent = "Optional · Leave empty to keep the current photo.";
+      $("#product-photo").required = false;
+      $("#cancel-edit").hidden = false;
+    }
     if (uploadedPath && existing?.image_url) {
       const oldPath = storagePathFromPublicUrl(existing.image_url);
       if (oldPath) {
@@ -425,6 +433,21 @@ async function submitProduct(event) {
     }
     try {
       await loadAdminState();
+      const savedProduct = state.products.find((product) => product.id === savedProductId);
+      const savedVariants = savedProduct?.product_variants || [];
+      const variantsPersisted = savedProduct
+        && savedVariants.length === variants.length
+        && variants.every((submitted) => {
+          const saved = savedVariants.find((variant) => variant.size.toLocaleLowerCase() === submitted.size.toLocaleLowerCase());
+          return saved
+            && Number(saved.price_ksh) === submitted.price_ksh
+            && Number(saved.stock) === submitted.stock
+            && Boolean(saved.is_available) === (submitted.stock > 0);
+        });
+      if (!variantsPersisted) {
+        setStatus("#product-status", "The product saved, but its size, price, or stock rows did not persist. Run supabase-inventory-availability-fix.sql in Supabase, then save again.", true);
+        return;
+      }
       resetProductForm();
       toast(existing ? "Product updated and live in your shop." : "Product published and live in your shop.");
     } catch (error) {
