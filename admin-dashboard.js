@@ -12,7 +12,14 @@ const categories = {
   comforters: "Comforters",
   blankets: "Blankets",
   pillows: "Pillows",
-  "mattress-protectors": "Mattress protectors"
+  "mattress-protectors": "Mattress protectors",
+  "door-mats": "Door mats",
+  "toilet-mats": "Toilet mats",
+  carpets: "Carpets",
+  bathrobes: "Bathrobes",
+  "indoor-slippers": "Indoor slippers",
+  "duvet-covers": "Duvet covers",
+  towels: "Towels"
 };
 function moneyText(value) {
   const amount = Number(value) || 0;

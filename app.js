@@ -578,7 +578,7 @@ async function openProductAdmin(editId = null) {
   state.adminProducts = catalog || [];
   state.editingProductId = editId;
   const editing = state.adminProducts.find((product) => product.id === editId);
-  const categoryOptions = ["bedsheets", "duvets", "comforters", "blankets", "pillows", "mattress-protectors"].map((item) => `<option value="${item}" ${editing?.category === item ? "selected" : ""}>${formatCategory(item)}</option>`).join("");
+  const categoryOptions = ["bedsheets", "duvets", "comforters", "blankets", "pillows", "mattress-protectors", "door-mats", "toilet-mats", "carpets", "bathrobes", "indoor-slippers", "duvet-covers", "towels"].map((item) => `<option value="${item}" ${editing?.category === item ? "selected" : ""}>${formatCategory(item)}</option>`).join("");
   const products = state.adminProducts.map((product) => `<div class="account-row"><div><strong>${escapeHtml(product.name)}</strong><small>${escapeHtml(formatCategory(product.category))} · ${(product.product_variants || []).length} sizes</small></div><div class="account-links"><button class="small-button" type="button" data-edit-product="${escapeHtml(product.id)}">Edit</button><button class="small-button" type="button" data-toggle-product="${escapeHtml(product.id)}" data-active="${product.is_active}">${product.is_active ? "Archive" : "Restore"}</button></div></div>`).join("");
   const variantRows = editing?.product_variants?.map((variant) => ({ id: variant.id, size: variant.size, price: variant.price_ksh, stock: variant.stock })) || [];
   openDialog(`<h2 class="dialog-title">Store admin</h2><p class="dialog-lead">Manage products, orders, and customer messages. Product changes are saved directly to Supabase.</p>

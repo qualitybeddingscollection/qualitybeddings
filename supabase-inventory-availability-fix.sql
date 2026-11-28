@@ -1,8 +1,15 @@
--- Run in Supabase SQL Editor on an existing project to repair product variant
--- saving and visibility. This does not recreate or delete any tables.
--- Safe to rerun: it replaces the product-save function and availability trigger.
+-- Run in Supabase SQL Editor on an existing project to enable the expanded
+-- product categories and repair product variant saving and visibility.
+-- This does not recreate or delete any tables and is safe to rerun.
 
 begin;
+
+alter table public.products
+  drop constraint if exists products_category_check;
+
+alter table public.products
+  add constraint products_category_check
+  check (category in ('bedsheets', 'duvets', 'comforters', 'blankets', 'pillows', 'mattress-protectors', 'door-mats', 'toilet-mats', 'carpets', 'bathrobes', 'indoor-slippers', 'duvet-covers', 'towels'));
 
 create or replace function public.sync_product_variant_availability()
 returns trigger
@@ -51,7 +58,7 @@ begin
   end if;
   if char_length(trim(coalesce(p_name, ''))) not between 2 and 120
      or p_category is null
-     or p_category not in ('bedsheets', 'duvets', 'comforters', 'blankets', 'pillows', 'mattress-protectors')
+     or p_category not in ('bedsheets', 'duvets', 'comforters', 'blankets', 'pillows', 'mattress-protectors', 'door-mats', 'toilet-mats', 'carpets', 'bathrobes', 'indoor-slippers', 'duvet-covers', 'towels')
      or char_length(coalesce(p_description, '')) > 1000
      or char_length(coalesce(p_badge, '')) > 40
      or char_length(trim(coalesce(p_image_url, ''))) < 8 then
